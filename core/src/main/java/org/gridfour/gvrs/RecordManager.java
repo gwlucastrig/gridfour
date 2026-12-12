@@ -775,10 +775,18 @@ class RecordManager {
     if (nCompressedTiles > 0) {
       long nCompressedSamples
         = (long) nCompressedTiles * (long) spec.getNumberOfCellsInTile();
+      
+      List<GvrsElementSpecification>elements = spec.getElementSpecifications();
+      if(elements!=null){
+          nCompressedSamples*=elements.size();
+      }
+ 
       double bitsPerCompressedSample
         = (double) (compressedBytes * 8L) / (double) nCompressedSamples;
+      ps.println();
+      ps.format("Total bytes for data compression (excluding file overhead)  %d%n", compressedBytes);
       ps.format(
-        "%nBits per compressed sample (excluding file overhead) %8.4f%n",
+        "Bits per compressed grid element (excluding file overhead) %8.4f%n",
         bitsPerCompressedSample);
     }
     if (nCompressedTiles > 0 && nNonCompressedTiles > 0) {

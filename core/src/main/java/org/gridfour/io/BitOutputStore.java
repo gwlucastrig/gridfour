@@ -111,13 +111,13 @@ public class BitOutputStore {
 
   private static final int BLOCK_SIZE = 1024;
 
-  private static class ByteBuffer {
+  private static class ByteOutputBuffer {
 
     private int iByte;
     private byte[] block; // the current block
     private final ArrayList<byte[]> blockList;
 
-    ByteBuffer() {
+    ByteOutputBuffer() {
       blockList = new ArrayList<>();
       block = new byte[BLOCK_SIZE];
       blockList.add(block);
@@ -186,7 +186,7 @@ public class BitOutputStore {
   private long scratch;
   int nBits;
 
-  ByteBuffer byteBuffer = new ByteBuffer();
+  ByteOutputBuffer byteBuffer = new ByteOutputBuffer();
 
   /**
    * Construct bit-writer instance with empty content

@@ -717,14 +717,19 @@ final static long FILEPOS_OFFSET_TO_TILE_DIR = 80;
       }
     }
 
-    if (!braf.isClosed()) {
-      long fileSize = braf.getFileSize();
-      long n = recordMan.getCountOfPopulatedTiles();
-      double avgBitsPerSample = 0;
-      if (n > 0) {
-        long nSamples = n * spec.getNumberOfCellsInTile();
-        avgBitsPerSample = fileSize * 8.0 / nSamples;
-      }
+      if (!braf.isClosed()) {
+          long fileSize = braf.getFileSize();
+          long n = recordMan.getCountOfPopulatedTiles();
+          double avgBitsPerSample = 0;
+          if (n > 0) {
+              long nSamples = n * spec.getNumberOfCellsInTile();
+              List<GvrsElementSpecification> elements = spec.getElementSpecifications();
+              if (elements != null) {
+                  nSamples *= elements.size();
+              }
+              avgBitsPerSample = fileSize * 8.0 / nSamples;
+          }
+      
       ps.format("%nFile size:                           %12d bytes, %4.2f MB%n",
         fileSize, fileSize / (1024.0 * 1024.0));
       ps.format("Average bits per sample based on file size:     %6.4f%n",
