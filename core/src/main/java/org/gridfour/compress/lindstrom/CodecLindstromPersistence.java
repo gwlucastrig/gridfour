@@ -104,13 +104,13 @@ strictfp public class CodecLindstromPersistence implements ICompressionEncoder, 
             code[nCode++] = 0;
         }
 
-        int getRemainder(int k) {
+        long getRemainder(int k) {
             if (k == 0) {
                 return 0;
             }
 
             int nBytes = (k + 7) / 8;
-            int result = code[index++] & 0xff;
+            long result = code[index++] & 0xff;
             for (int i = 1; i < nBytes; i++) {
                 result = (result << 8) | (code[index++] & 0xff);
             }
@@ -317,12 +317,10 @@ strictfp public class CodecLindstromPersistence implements ICompressionEncoder, 
         while (iCode < nDecoded) {
             int symbol = codes[iCode++];
             symbols[nSymbols++] = (byte) symbol;
-            if (symbol > 0) {
+            if (symbol==0){
+                 sumZeroSymbols++;
+            }else if (symbol > 0) {
                 int k;
-                if (symbol == 0) {
-                    sumZeroSymbols++;
-                    continue;
-                }
                 if (symbol >= BIAS_HIGH) {
                     k = symbol - BIAS_HIGH;
                 } else { // symbol>=BIAS_LOW{
@@ -390,7 +388,7 @@ strictfp public class CodecLindstromPersistence implements ICompressionEncoder, 
                     avgPopulatedCellsPerTile, 100.0 * avgPopulatedCellsPerTile / (double) nCellsInTile);
             ps.format("   Average bytes for codes      %12.2f (symbols and remainders)%n", avgCodesPerTile);
             ps.format("   Average code entropy         %12.2f bits/byte%n", avgCodesEntropyPerTile);
-            ps.format("   Average symbol entropy       %12.2f bits/byte%n", avgSymbolEntropyPerTile);
+            ps.format("   Average symbol entropy       %12.2f bits/symbol%n", avgSymbolEntropyPerTile);
             ps.format("   Average no-remainder symbols %12.2f%n", avgZeroSymbolsPerTile);
             ps.format("   Average bits/remainder       %12.2f%n", sRemainders.getAvgCount());
             ps.format("   Average remainder entropy    %12.2f bits/byte%n", avgRemaindersEntropyPerTile);
@@ -598,8 +596,27 @@ strictfp public class CodecLindstromPersistence implements ICompressionEncoder, 
         BitSymbolCoder bitCoder = new BitSymbolCoder();
         byte[] fillFlags = bitCoder.decodeBitSymbols(input, nRows, nColumns);
         boolean[] valid = new boolean[fillFlags.length];
+        int nValid = 0;
         for (int i = 0; i < fillFlags.length; i++) {
-            valid[i] = fillFlags[i] == 0;
+            if(fillFlags[i]==0){
+                valid[i]= true;
+                nValid++;
+            }
+        }
+        
+        if(nValid==1){
+            // if the tile contains only one valid cell, then only
+            // the seed is necessary to populate it.  
+            for(int i=0; i<valid.length; i++){
+                if(valid[i]){
+                    v[i] = seed;
+                    break;
+                }
+            }
+            return v;
+        }else if(nValid==0){
+            // No further action is required.
+            return v;
         }
 
         int bytesUsed = (input.getPosition() + 7) / 8;
