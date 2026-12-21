@@ -147,13 +147,13 @@ public class ExampleDownsample {
            case FLOAT:
              break;
            case INTEGER:
-             iFill[iElement] = ((GvrsElementInt)e).getFillValue();
+             iFill[iElement] = e.getFillValueInt();
              break;
            case SHORT:
-              iFill[iElement] = ((GvrsElementShort)e).getFillValue();
+              iFill[iElement] = e.getFillValueInt();
               break;
            case INT_CODED_FLOAT:
-             iFill[iElement] = ((GvrsElementIntCodedFloat)e).getFillValueInt();
+             iFill[iElement] = e.getFillValueInt();
              break;
            default:
              // This shouldn't happen...

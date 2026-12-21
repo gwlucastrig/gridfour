@@ -119,7 +119,7 @@ public class LsEncoder12 implements ICompressionEncoder {
   }
 
   @Override
-  public byte[] encode(int codecIndex, int nRows, int nCols, int[] values) {
+  public byte[] encode(int codecIndex, int nRows, int nCols, int fillValue, int[] values) {
     LsOptimalPredictorResult result = optimalPredictor.encode(nRows, nCols, values);
     if (result == null) {
       return null;
@@ -219,7 +219,7 @@ public class LsEncoder12 implements ICompressionEncoder {
   }
 
   @Override
-  public byte[] encodeFloats(int codecIndex, int nRows, int nCols, float[] values) {
+  public byte[] encodeFloats(int codecIndex, int nRows, int nCols, float fillValue, float[] values) {
     return null;
   }
 

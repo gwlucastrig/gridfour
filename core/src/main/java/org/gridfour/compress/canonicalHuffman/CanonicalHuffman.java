@@ -59,7 +59,7 @@ import org.gridfour.util.GridfourConstants;
  * in which values in a raster are predicted by the values of neighboring
  * cells. The resulting residuals are typically of small magnitude with
  * the majority falling near zero. To support that pattern, this class
- * using canonical Huffman codes to represent values in the range -128 to 127.
+ * uses canonical Huffman codes to represent values in the range -128 to 127.
  * Values outside this range are represented using special escape-codes
  * in which additional, non-compressed, bits are added the output.
  */
@@ -122,6 +122,8 @@ public class CanonicalHuffman {
     nBitsInText = 0;
     nBitsInCodeTable = 0;
     escapeCountBits4 = 0;
+    escapeCountBits4 = 0;
+    escapeCountBits6 = 0;
     escapeCountBits8 = 0;
     escapeCountBits16 = 0;
     escapeCountBits24 = 0;
@@ -433,7 +435,7 @@ public class CanonicalHuffman {
    * @param input a valid bit source positioned at the beginning of the
    * canonical Huffman code sequence
    * @param nSymbolsInText the number of symbols to be read from the source.
-   * @param text a location to tore the output data.
+   * @param text a location to store the output data.
    * @return if successful, true; otherwise, false.
    */
   public boolean decode(BitInputStore input, int nSymbolsInText, int[] text) {
@@ -467,7 +469,7 @@ public class CanonicalHuffman {
 
   static {
     // mask[0] = 00000000
-    // masl[1] = 00000001
+    // mask[1] = 00000001
     // mask[2] = 00000011
     // mask[3] = 00000111
     // etc.
@@ -493,7 +495,7 @@ public class CanonicalHuffman {
     int symbol;
 
     // This loop terminates on an end of text.  We take this approach
-    // because the last symbol in the encoding could be an escape cpde
+    // because the last symbol in the encoding could be an escape code
     // which modifies the prior value.
     // In the loop that follows, we have integrated the logic from
     // BitInputStore.getBit() and .getBits(n) into the code here.
@@ -915,10 +917,10 @@ public class CanonicalHuffman {
       }
     }
 
-    // The contribition from the escape sequences is based on the
+    // The contribution from the escape sequences is based on the
     // conditional probability of each potential value in the escape-bit sets.
     // So we use the product of the probability of the escape symbol,
-    // followed by the individual contribitions for each possible escape
+    // followed by the individual contributions for each possible escape
     // bit set.
     if (symbolNodes[I_ESCAPE_2BITS].count > 0) {
       double n2 = symbolNodes[I_ESCAPE_2BITS].count;

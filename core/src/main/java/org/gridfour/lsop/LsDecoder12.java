@@ -91,7 +91,7 @@ strictfp public class LsDecoder12 implements ICompressionDecoder {
     private CodecStats[] codecStats;
 
     @Override
-    public int[] decode(int nRows, int nColumns, byte[] packing) throws IOException {
+    public int[] decode(int nRows, int nColumns, int fillValue, byte[] packing) throws IOException {
         LsHeader header = new LsHeader(packing, 0);
         int seed = header.getSeed();
         int nInitializerCodes = header.getCodedInitializerLength();
@@ -680,7 +680,7 @@ strictfp public class LsDecoder12 implements ICompressionDecoder {
     }
 
     @Override
-    public float[] decodeFloats(int nRows, int nColumns, byte[] packing) throws IOException {
+    public float[] decodeFloats(int nRows, int nColumns, float fillValue, byte[] packing) throws IOException {
         return null;
     }
 

@@ -52,14 +52,15 @@ public interface ICompressionDecoder {
      * Decodes the content of the packing and populates an
      * byte array to store the data.
      *
-     * @param nRows a value of 1 or greater giving the number of rows in the  tile
-     * @param nColumns a value of 1 or greater giving the number of columns in the tile
+     * @param nRows a value of 1 or greater giving the number of rows in the tile.
+     * @param nColumns a value of 1 or greater giving the number of columns in the tile.
+     * @param fillValue a value to be stored in cells that are not otherwise populated.
      * @param packing an array of bytes containing the encoded data to be decompressed
      * @return if successful, a valid integer array giving content for the
-     * tile in row-major order
-     * @throws IOException in the event of an incompatible packing
+     * tile in row-major order.
+     * @throws IOException in the event of an incompatible packing.
      */
-    int[] decode(int nRows, int nColumns, byte[] packing) throws IOException;
+    int[] decode(int nRows, int nColumns, int fillValue, byte[] packing) throws IOException;
 
     /**
      * Analyzes the content of the packing to collect statistics on the
@@ -97,11 +98,12 @@ public interface ICompressionDecoder {
      *
      * @param nRows a value of 1 or greater giving the number of rows in the tile
      * @param nColumns a value of 1 or greater giving the number of columns in the tile
+     * @param fillValue the value used for cells that are no populated by other means
      * @param packing an array of bytes containing the encoded data to be decompressed
      * @return if successful, a valid integer array giving content for the
      * tile in row-major order
      * @throws IOException in the event of an incompatible packing
      */
-    float[] decodeFloats(int nRows, int nColumns, byte[] packing) throws IOException;
+    float[] decodeFloats(int nRows, int nColumns, float fillValue, byte[] packing) throws IOException;
 
 }

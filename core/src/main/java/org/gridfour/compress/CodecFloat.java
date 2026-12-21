@@ -84,6 +84,8 @@ public class CodecFloat implements ICompressionEncoder, ICompressionDecoder {
       eSum+= -e/Math.log(2.0);
     }
 
+
+
     double getAvgCount() {
       if (nSum == 0) {
         return 0;
@@ -113,13 +115,13 @@ public class CodecFloat implements ICompressionEncoder, ICompressionDecoder {
   SimpleStats sM3Delta = new SimpleStats();
 
   @Override
-  public int[] decode(int nRows, int nColumns, byte[] packing) throws IOException {
+  public int[] decode(int nRows, int nColumns, int fillValue, byte[] packing) throws IOException {
     throw new IOException(
       "Attempt to decode an integral format not supported by this CODEC");
   }
 
   @Override
-  public byte[] encode(int codecIndex, int nRows, int nCols, int[] values) {
+  public byte[] encode(int codecIndex, int nRows, int nCols, int fillValue, int[] values) {
     throw new IllegalArgumentException(
       "Attempt to enccode an integral format not supported by this CODEC");
   }
@@ -178,7 +180,7 @@ public class CodecFloat implements ICompressionEncoder, ICompressionDecoder {
       ps.println("Gridfour_Float");
       ps.format("   Times Used: %d%n", sSignBit.nSum);
       ps.format("   Average bytes per tile, by element%n");
-      ps.format("     Element             Input      Compressed     (Reduction)    Entropy   Bits/Symbol%n");
+      ps.format("     Component           Input      Compressed     (Reduction)    Entropy   Bits/Symbol%n");
       // To get an accurate count of the input, we need to make
       // special adjustments.   The sign bits are packed into bytes,
       // so they require 1/8th as many bytes as other values.
@@ -226,6 +228,7 @@ public class CodecFloat implements ICompressionEncoder, ICompressionDecoder {
         avgBytesPerSample,
         100*avgBytesPerSample / 4);
       ps.format("   Average Bits/Sample   %12.2f%n", avgBitsPerSample);
+      ps.format("   Total Bytes for Codec %9d%n", sTotal.sum);
     } else {
       ps.println("Gridfour_Float (not used)");
     }
@@ -325,7 +328,7 @@ public class CodecFloat implements ICompressionEncoder, ICompressionDecoder {
   }
 
   @Override
-  public byte[] encodeFloats(int codecIndex, int nRows, int nColumns, float[] values) {
+  public byte[] encodeFloats(int codecIndex, int nRows, int nColumns, float fillValue, float[] values) {
     nCellsInTile = nRows * nColumns;
     wasDataEncoded = true;
 
@@ -392,7 +395,7 @@ public class CodecFloat implements ICompressionEncoder, ICompressionDecoder {
   }
 
   @Override
-  public float[] decodeFloats(int nRows, int nColumns, byte[] packing) throws IOException {
+  public float[] decodeFloats(int nRows, int nColumns, float fillValue, byte[] packing) throws IOException {
     nCellsInTile = nRows * nColumns;
     byte[] scratch = new byte[nCellsInTile];
     int[] rawInt = new int[nCellsInTile];

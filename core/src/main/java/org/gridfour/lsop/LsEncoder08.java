@@ -63,7 +63,7 @@ public class LsEncoder08 implements ICompressionEncoder {
         = new LsOptimalPredictor08();
 
     @Override
-    strictfp public byte[] encode(int codecIndex, int nRows, int nCols, int[] values) {
+    strictfp public byte[] encode(int codecIndex, int nRows, int nCols, int fillValue, int[] values) {
         LsOptimalPredictorResult result
             = optimalPredictor.encode(nRows, nCols, values);
         if (result == null) {
@@ -137,7 +137,7 @@ public class LsEncoder08 implements ICompressionEncoder {
     }
 
     @Override
-    public byte[] encodeFloats(int codecIndex, int nRows, int nCols, float[] values) {
+    public byte[] encodeFloats(int codecIndex, int nRows, int nCols, float fillValue, float[] values) {
         return null;
     }
 

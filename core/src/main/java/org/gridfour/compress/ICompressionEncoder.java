@@ -50,15 +50,14 @@ public interface ICompressionEncoder {
      *
      * @param codecIndex the index assigned by the application to
      * associate a codec with an entry in the raster file.
-     * @param nRows a value of 1 or greater giving the number of rows in the
-     * tile
-     * @param nCols a value of 1 or greater giving the number of columns in the
-     * tile
+     * @param nRows a value of 1 or greater giving the number of rows in the tile.
+     * @param nCols a value of 1 or greater giving the number of columns in the tile.
+     * @param fillValue a value to be stored in cells that are not otherwise populated.
      * @param values the values of the tile in row-major order
      * @return if successful, an array of bytes of length greater than 1;
      * if unsuccessful, a null.
      */
-    byte[] encode(int codecIndex, int nRows, int nCols, int[] values);
+    byte[] encode(int codecIndex, int nRows, int nCols, int fillValue, int[] values);
 
     /**
      * Encodes the specified tile data in a compressed form.
@@ -69,11 +68,12 @@ public interface ICompressionEncoder {
      * tile
      * @param nCols a value of 1 or greater giving the number of columns in the
      * tile
+     * @param fillValue the value used for cells that are no populated by other means
      * @param values the values of the tile in row-major order
      * @return if successful, an array of bytes of length greater than 1;
      * if unsuccessful, a null.
      */
-    byte[] encodeFloats(int codecIndex, int nRows, int nCols, float[] values);
+    byte[] encodeFloats(int codecIndex, int nRows, int nCols, float fillValue, float[] values);
 
     /**
      * Indicates whether the implementation can encode floating-point values

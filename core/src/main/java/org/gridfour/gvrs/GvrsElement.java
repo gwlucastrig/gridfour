@@ -393,7 +393,7 @@ public abstract class GvrsElement {
             int bc = tc0 + gtColOffset - gc0;
             int bIndex = br * nColumns + bc;
             for (int tc = tc0; tc <= tc1; tc++) {
-              block[bIndex] = tileElement.getFillValueInt();
+              block[bIndex] = getFillValueInt();
               bIndex++;
             }
           }
@@ -522,7 +522,7 @@ public abstract class GvrsElement {
             int bc = tc0 + gtColOffset - gc0;
             int bIndex = br * nColumns + bc;
             for (int tc = tc0; tc <= tc1; tc++) {
-              block[bIndex] = tileElement.getFillValue();
+              block[bIndex] = getFillValue();
               bIndex++;
             }
           }
@@ -566,4 +566,32 @@ public abstract class GvrsElement {
     return name + " " + dataType.name();
   }
 
+      /**
+     * Gets the value that is assigned to all raster cells that have not been
+     * otherwise populated. Some data sources may treat this value as a
+     * "no-data" value while others may treat it as a meaningful default value.
+     * The fill value is specified when a GVRS file is first created and may not
+     * be modified afterwards.
+     * <p>
+     * The fill value is not required to be within the range specified by the
+     * minimum and maximum values.
+     *
+     * @return an arbitrary floating-point value, including not-a-number and
+     * positive or negative infinity.
+     */
+    public abstract float getFillValue();
+
+    /**
+     * Gets the value that is assigned to all raster cells that have not been
+     * otherwise populated. Some data sources may treat this value as a
+     * "no-data" value while others may treat it as a meaningful default value.
+     * The fill value is specified when a GVRS file is first created and may not
+     * be modified afterwards.
+     * <p>
+     * The fill value is not required to be within the range specified by the
+     * minimum and maximum values.
+     *
+     * @return an arbitrary integer.
+     */
+    public abstract int getFillValueInt();
 }

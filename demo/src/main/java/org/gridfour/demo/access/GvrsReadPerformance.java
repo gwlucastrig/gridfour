@@ -286,7 +286,17 @@ public class GvrsReadPerformance {
           for (int iCol = 0; iCol < nColsOfTiles; iCol++) {
             int row0 = iRow * nRowsInTile;
             int col0 = iCol * nColsInTile;
-            float[] block = element.readBlock(row0, col0, nRowsInTile, nColsInTile);
+            int row1 = row0 + nRowsInTile;
+            int col1 = col0 + nColsInTile;
+            if(row1>nRowsInRaster){
+                row1 = nRowsInRaster;
+            }
+            if(col1 > nColsInRaster){
+                col1 = nColsInRaster;
+            }
+            int nRows = row1 - row0;
+            int nCols = col1 - col0;
+            float[] block = element.readBlock(row0, col0, nRows, nCols);
             for (float sample : block) {
               if (!Float.isNaN(sample)) {
                 sum += sample;

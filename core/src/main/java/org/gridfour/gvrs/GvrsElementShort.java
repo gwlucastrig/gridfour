@@ -160,10 +160,24 @@ public class GvrsElementShort extends GvrsElement {
    *
    * @return an arbitrary short integer.
    */
-  public short getFillValue() {
+  public short getFillValueShort() {
     return fillValue;
   }
 
+   
+  @Override
+  public int getFillValueInt() {
+    return (int)fillValue;
+  }
+
+  @Override
+  public float getFillValue(){
+      return (float)fillValue;
+  }
+  
+  
+  
+  
   /**
    * Gets the maximum value specified for the range of this instance.
    * The maximum value is specified when a GVRS file is first

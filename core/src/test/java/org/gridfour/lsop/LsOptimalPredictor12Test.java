@@ -98,14 +98,14 @@ public class LsOptimalPredictor12Test {
  
 
     LsEncoder12 encoder = new LsEncoder12();
-    byte [] encoding = encoder.encode(1, nRows, nColumns, values);
+    byte [] encoding = encoder.encode(1, nRows, nColumns, 0, values);
   
     assertFalse(encoding==null, "Null result from encoder");
     
     int[] result = null;
     try {
       LsDecoder12 decoder = new LsDecoder12();
-      result = decoder.decode(nRows, nColumns, encoding);
+      result = decoder.decode(nRows, nColumns, 0, encoding);
     } catch (IOException ioex) {
       fail("IOException " + ioex.getMessage());
     }

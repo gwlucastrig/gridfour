@@ -106,7 +106,7 @@ public class CodecDeflate implements ICompressionEncoder, ICompressionDecoder {
     }
 
     @Override
-    public int[] decode(int nRows, int nColumns, byte[] packing) throws IOException {
+    public int[] decode(int nRows, int nColumns, int fillValue, byte[] packing) throws IOException {
         PredictorModelType predictorType = PredictorModelType.valueOf(packing[1]);
         IPredictorModel pcc = null;
         switch (predictorType) {
@@ -154,7 +154,7 @@ public class CodecDeflate implements ICompressionEncoder, ICompressionDecoder {
     }
 
     @Override
-    public byte[] encode(int codecIndex, int nRows, int nCols, int[] values) {
+    public byte[] encode(int codecIndex, int nRows, int nCols, int fillValue, int[] values) {
         boolean containsNullValue = false;
         boolean containsValidData = false;
         for (int i = 0; i < values.length; i++) {
@@ -265,12 +265,12 @@ public class CodecDeflate implements ICompressionEncoder, ICompressionDecoder {
     }
 
     @Override
-    public byte[] encodeFloats(int codecIndex, int nRows, int nCols, float[] values) {
+    public byte[] encodeFloats(int codecIndex, int nRows, int nCols, float fillValue, float[] values) {
         return null;
     }
 
     @Override
-    public float[] decodeFloats(int nRows, int nColumns, byte[] packing) throws IOException {
+    public float[] decodeFloats(int nRows, int nColumns, float fillValue, byte[] packing) throws IOException {
         return null;
     }
 

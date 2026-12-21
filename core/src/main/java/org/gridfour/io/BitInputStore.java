@@ -186,7 +186,8 @@ public class BitInputStore {
       return (sIndex-sourceOffset)*8;
     }else{
       // sIndex has been advanced to point at the next byte to be taken.
-    return (sIndex-1-sourceOffset)*8+nBitsInScratch;
+      // some of the bits from the previous bit may still be in scratch.
+    return (sIndex-sourceOffset-1)*8+(8-nBitsInScratch);
     }
   }
 

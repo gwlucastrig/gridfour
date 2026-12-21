@@ -243,4 +243,30 @@ class CanonHuffTreeDecoder {
     return true;
   }
 
+  
+  /**
+   * Uses the structure of the tree to decode a single literal symbol from
+   * the input storage.  Note that this method does not perform any of the
+   * integer offset operations supported by the integer coding in the 
+   * CanonicalHuffman class.  
+   * @param input a valid input store positioned at the start of the symbol
+   * to be decoded.
+   * @return a valid symbol.
+   */
+   int decodeOneSymbol(BitInputStore input){
+      int codeVal = 0;
+      int length = 0;
+      int symbol = 0;
+      while (true) {
+        int bit = input.getBit();
+        codeVal = (codeVal << 1) | bit;
+        length++;
+        if (codeVal <= maxCode[length]) {
+          int offset = codeVal - firstCode[length];
+          symbol = connellSymbol[firstSymbolIndex[length] + offset];
+          break;
+        }
+      }
+      return symbol;
+   }
 }

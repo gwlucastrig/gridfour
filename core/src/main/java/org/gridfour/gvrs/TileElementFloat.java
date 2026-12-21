@@ -207,7 +207,7 @@ class TileElementFloat extends TileElement {
 
   @Override
   byte[] encode(CodecMaster codec) {
-    byte[] encoding = codec.encodeFloats(nRows, nColumns, values);
+    byte[] encoding = codec.encodeFloats(nRows, nColumns, getFillValue(), values);
     if (encoding == null || encoding.length >= standardSizeInBytes) {
       encoding = new byte[standardSizeInBytes];
       ByteBuffer byteBuffer = wrapEncodingInByteBuffer(encoding);
@@ -226,7 +226,7 @@ class TileElementFloat extends TileElement {
         values[i] = byteBuffer.getFloat();
       }
     } else {
-      float[] f = codec.decodeFloats(nRows, nColumns, encoding);
+      float[] f = codec.decodeFloats(nRows, nColumns, getFillValue(), encoding);
       System.arraycopy(f, 0, values, 0, values.length);
     }
   }

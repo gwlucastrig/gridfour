@@ -96,7 +96,7 @@ class CodecMaster {
       @Override
       public void run(){
         long time0 = System.nanoTime();
-        byte []results = compressor.encode(codecIndex, nRows, nCols, values);
+        byte []results = compressor.encode(codecIndex, nRows, nCols, 0, values);
         long time1 = System.nanoTime();
         holder.tabulateEncodingTime((time1-time0)/1000L);
         compressorResults.registerResults(results);
@@ -110,6 +110,7 @@ class CodecMaster {
      public DummyCodec(){
        name = "Dummy Codec";
      }
+     
      public DummyCodec(String name, ICompressionDecoder decoder) {
        this.name = name;
      }
@@ -118,9 +119,13 @@ class CodecMaster {
        this.name = name;
      }
 
+     @Override
+     public String toString(){
+         return name;
+     }
 
     @Override
-    public int[] decode(int nRows, int nColumns, byte[] packing) throws IOException {
+    public int[] decode(int nRows, int nColumns, int fillValue, byte[] packing) throws IOException {
       return null;
     }
 
@@ -140,17 +145,17 @@ class CodecMaster {
     }
 
     @Override
-    public float[] decodeFloats(int nRows, int nColumns, byte[] packing) throws IOException {
+    public float[] decodeFloats(int nRows, int nColumns, float fillValue, byte[] packing) throws IOException {
       return null;
     }
 
     @Override
-    public byte[] encode(int codecIndex, int nRows, int nCols, int[] values) {
+    public byte[] encode(int codecIndex, int nRows, int nCols, int fillValue, int[] values) {
       return null;
     }
 
     @Override
-    public byte[] encodeFloats(int codecIndex, int nRows, int nCols, float[] values) {
+    public byte[] encodeFloats(int codecIndex, int nRows, int nCols, float fillValue, float[] values) {
       return null;
     }
 
@@ -238,7 +243,7 @@ class CodecMaster {
             if (codec.implementsIntegerEncoding()) {
                 ICompressionEncoder compressor = codec.getEncoderInstance();
                 long time0 = System.nanoTime();
-                byte[] test = compressor.encode(k, nRows, nCols, values);
+                byte[] test = compressor.encode(k, nRows, nCols, 0, values);
                 long time1 = System.nanoTime();
                 codec.tabulateEncodingTime((time1 - time0) / 1000L);
                 if (test != null && test.length < resultLength) {
@@ -282,7 +287,7 @@ class CodecMaster {
         }
         CodecHolder codec = codecList.get(index);
         ICompressionDecoder decompressor = codec.getDecoderInstance();
-        return decompressor.decode(nRows, nColumns, packing);
+        return decompressor.decode(nRows, nColumns, 0, packing);
     }
 
     void analyze(int nRows, int nColumns, byte[] packing) throws IOException {
@@ -333,15 +338,14 @@ class CodecMaster {
     /**
      * Encodes the specified tile data in a compressed form.
      *
-     * @param nRows a value of 1 or greater giving the number of rows in the
-     * tile
-     * @param nCols a value of 1 or greater giving the number of columns in the
-     * tile
+     * @param nRows a value of 1 or greater giving the number of rows in the tile.
+     * @param nCols a value of 1 or greater giving the number of columns in the tile.
+     * @param fillValue a value to be stored if not otherwise supplied.
      * @param values the values of the tile in row-major order
      * @return if successful, an array of bytes of length greater than 1; if
      * unsuccessful, a null.
      */
-    byte[] encodeFloats(int nRows, int nCols, float[] values) {
+    byte[] encodeFloats(int nRows, int nCols, float fillValue, float[] values) {
         byte[] result = null;
         int resultLength = Integer.MAX_VALUE;
         int k = 0;
@@ -349,7 +353,7 @@ class CodecMaster {
             if (codec.implementsFloatingPointEncoding()) {
                 ICompressionEncoder encoder = codec.getEncoderInstance();
                 long time0 = System.nanoTime();
-                byte[] test = encoder.encodeFloats(k, nRows, nCols, values);
+                byte[] test = encoder.encodeFloats(k, nRows, nCols, fillValue, values);
                 long time1 = System.nanoTime();
                 codec.tabulateEncodingTime((time1-time0)/1000L);
                 if (test != null && test.length < resultLength) {
@@ -366,24 +370,22 @@ class CodecMaster {
      * Decodes the content of the packing and populates an
      * integer array to store the data.
      *
-     * @param nRows a value of 1 or greater giving the number of rows in the
-     * tile
-     * @param nColumns a value of 1 or greater giving the number of columns in
-     * the
-     * @param packing an array of bytes containing the encoded data to be
-     * decompressed
+     * @param nRows a value of 1 or greater giving the number of rows in the tile
+     * @param nColumns a value of 1 or greater giving the number of columns in the tile
+     * @param fillValue the value used for cells that are no populated by other means
+     * @param packing an array of bytes containing the encoded data to be decompressed
      * @return if successful, a valid integer array giving content for the
      * tile in row-major order
      * @throws IOException in the event of an incompatible packing
      */
-    float[] decodeFloats(int nRows, int nColumns, byte[] packing) throws IOException {
+    float[] decodeFloats(int nRows, int nColumns, float fillValue, byte[] packing) throws IOException {
         int index = packing[0] & 0xff;
         if (index >= codecList.size()) {
             throw new IOException("Invalid compression-type code " + index);
         }
         CodecHolder codec = codecList.get(index);
         ICompressionDecoder decompressor = codec.getDecoderInstance();
-        return decompressor.decodeFloats(nRows, nColumns, packing);
+        return decompressor.decodeFloats(nRows, nColumns, fillValue, packing);
     }
 
     /**

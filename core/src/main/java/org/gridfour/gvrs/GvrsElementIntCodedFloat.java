@@ -253,6 +253,7 @@ public class GvrsElementIntCodedFloat extends GvrsElement {
    *
    * @return an arbitrary integer.
    */
+  @Override
   public int getFillValueInt() {
     return fillValueI;
   }
@@ -323,10 +324,12 @@ public class GvrsElementIntCodedFloat extends GvrsElement {
    * The fill value is not required to be within the range specified
    * by the minimum and maximum values.
    * <p>
-   * A fill value is allowed to be Float.NAN.
+   * A fill value is allowed to be Float.NAN.  Infinite values are not supported
+   * for integer-coded floats.
    *
    * @return an arbitrary floating-point value.
    */
+  @Override
   public float getFillValue() {
     return fillValue;
   }
