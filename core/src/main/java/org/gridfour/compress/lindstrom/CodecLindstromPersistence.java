@@ -39,6 +39,27 @@
  *       IEEE Transactions on Visualization and Computer Graphics, 12(5), 1245–1250.
  *       https://doi.org/10.1109/TVCG.2006.143
  *
+ *
+ * Access pattern for encoding and decoding -----------------------------
+ *   For the persistence predictor, the predicted value is simply
+ *   the value of the previous cell that had valid data. 
+ *   Normally, that is just an earlier cell on the same row/
+ *   At the start of each row, use the first valid cell in the previous row.
+ *   Special handling is required for handling fill-value cells. 
+ *   The following logic applies a "carry down" rule for providing
+ *   predicted values at the beginning of each row.  
+ *
+ *     0.  The seed value is provided directly from the non-compressed
+ *         preamble of the packing.
+ *
+ *     1.  The first valid cell in the grid is assigned the seed value
+ *         So the for first row containing valid data, the "prior" value
+ *         is initialized with the seed value.  Thuis the first valid cell
+ *         in the grid does not have to be included in the compressed packing
+ *
+ *     2.  After the first row, we populate the first columm in a row
+ *         with the first valid cell from the preceding row. 
+ *
  * -----------------------------------------------------------------------
  */
 package org.gridfour.compress.lindstrom;
@@ -317,9 +338,9 @@ strictfp public class CodecLindstromPersistence implements ICompressionEncoder, 
         while (iCode < nDecoded) {
             int symbol = codes[iCode++];
             symbols[nSymbols++] = (byte) symbol;
-            if (symbol==0){
-                 sumZeroSymbols++;
-            }else if (symbol > 0) {
+            if (symbol == 0) {
+                sumZeroSymbols++;
+            } else if (symbol > 0) {
                 int k;
                 if (symbol >= BIAS_HIGH) {
                     k = symbol - BIAS_HIGH;
@@ -367,32 +388,34 @@ strictfp public class CodecLindstromPersistence implements ICompressionEncoder, 
             double avgRemaindersEntropyPerTile = sRemainderBytes.getAvgEntropy();
             double avgRemainderBytesPerTile = sRemainderBytes.getAvgCount();
             double avgZeroSymbolsPerTile = sZeroSymbols.getAvgCount();
+            double avgSymbolsWithRemainders = avgPopulatedCellsPerTile - 1 - avgZeroSymbolsPerTile;
 
             ps.println(getLabel());
             ps.format("   Times Used: %d%n", sTotal.nSum);
             ps.format("   Total bytes for storage: %d%n", sTotal.sum);
             ps.println();
             ps.println("   Tile statistics (compressed) ---------");
-            ps.format("   Packing overhead:            %12.2f bytes/tile%n", 1.0);
-            ps.format("   Population flags:            %12.2f bytes/tile%n", sPopFlags.getAvgCount());
-            ps.format("   Body:                        %12.2f bytes/tile%n", sBody.getAvgCount());
-            ps.format("   Average bytes/tile           %12.2f (reduced to %7.4f%%)%n",
+            ps.format("   Packing overhead:               %12.2f bytes/tile%n", 1.0);
+            ps.format("   Population flags:               %12.2f bytes/tile%n", sPopFlags.getAvgCount());
+            ps.format("   Body:                           %12.2f bytes/tile%n", sBody.getAvgCount());
+            ps.format("   Average bytes/tile              %12.2f (reduced to %7.4f%%)%n",
                     avgBytesPerTile,
                     100.0 * avgBytesPerTile / uncompressedBytesPerTile);
-            ps.format("   Average bytes/sample         %12.2f%n", avgBytesPerSample);
-            ps.format("   Average bits/sample          %12.2f%n", avgBitsPerSample);
+            ps.format("   Average bytes/sample            %12.2f%n", avgBytesPerSample);
+            ps.format("   Average bits/sample             %12.2f%n", avgBitsPerSample);
 
             ps.println();
             ps.println("   Tile statistics (decompressed) ---------");
-            ps.format("   Average populated cells      %12.2f (%5.2f%%)%n",
+            ps.format("   Average populated cells         %12.2f (%5.2f%%)%n",
                     avgPopulatedCellsPerTile, 100.0 * avgPopulatedCellsPerTile / (double) nCellsInTile);
-            ps.format("   Average bytes for codes      %12.2f (symbols and remainders)%n", avgCodesPerTile);
-            ps.format("   Average code entropy         %12.2f bits/byte%n", avgCodesEntropyPerTile);
-            ps.format("   Average symbol entropy       %12.2f bits/symbol%n", avgSymbolEntropyPerTile);
-            ps.format("   Average no-remainder symbols %12.2f%n", avgZeroSymbolsPerTile);
-            ps.format("   Average bits/remainder       %12.2f%n", sRemainders.getAvgCount());
-            ps.format("   Average remainder entropy    %12.2f bits/byte%n", avgRemaindersEntropyPerTile);
-            ps.format("   Average bytes for remainders %12.2f%n", avgRemainderBytesPerTile);
+            ps.format("   Average bytes for codes         %12.2f (symbols and remainders)%n", avgCodesPerTile);
+            ps.format("   Average code entropy            %12.2f bits/byte%n", avgCodesEntropyPerTile);
+            ps.format("   Average symbol entropy          %12.2f bits/symbol%n", avgSymbolEntropyPerTile);
+            ps.format("   Average symbols no remainders   %12.2f%n", avgZeroSymbolsPerTile);
+            ps.format("   Average symbols with remainders %12.2f%n", avgSymbolsWithRemainders);
+            ps.format("   Average bits/remainder          %12.2f%n", sRemainders.getAvgCount());
+            ps.format("   Average remainder entropy       %12.2f bits/byte%n", avgRemaindersEntropyPerTile);
+            ps.format("   Average bytes for remainders    %12.2f%n", avgRemainderBytesPerTile);
         } else {
             ps.println("Gridfour_S100bybrid (not used)");
         }
@@ -488,21 +511,8 @@ strictfp public class CodecLindstromPersistence implements ICompressionEncoder, 
 
         CodeStore codeStore = new CodeStore(nCellsInTile);
 
-        // For the persistence predictor, the predicted value is simply
-        // the value of the previous cell that had valid data. 
-        // Normally, that is just an earlier cell on the same row/
-        // At the start of each row, use the first valid cell in the previous row.
-        // Special handling is required for handling fill-value cells. 
-        // The following logic applies a "carry down" rule for providing
-        // predicted values at the beginning of each row.  
-        //   0.  The seed value is provided directly from the non-compressed
-        //       preamble of the packing.
-        //   1.  The first valid cell in the grid is assigned the seed value
-        //       So the for first row containing valid data, the "prior" value
-        //       is initialized with the seed value.  Thuis the first valid cell
-        //       in the grid does not have to be included in the compressed packing
-        //   2.  After the first row, we populate the first columm in a row
-        //       with the first valid cell from the preceding row. 
+        // For a description of the packing order that follows,
+        // see the notes at the beginning of this file
         //
         // =============================================================
         // Find the first populated cell.  This becomes the seed
@@ -598,23 +608,23 @@ strictfp public class CodecLindstromPersistence implements ICompressionEncoder, 
         boolean[] valid = new boolean[fillFlags.length];
         int nValid = 0;
         for (int i = 0; i < fillFlags.length; i++) {
-            if(fillFlags[i]==0){
-                valid[i]= true;
+            if (fillFlags[i] == 0) {
+                valid[i] = true;
                 nValid++;
             }
         }
-        
-        if(nValid==1){
+
+        if (nValid == 1) {
             // if the tile contains only one valid cell, then only
             // the seed is necessary to populate it.  
-            for(int i=0; i<valid.length; i++){
-                if(valid[i]){
+            for (int i = 0; i < valid.length; i++) {
+                if (valid[i]) {
                     v[i] = seed;
                     break;
                 }
             }
             return v;
-        }else if(nValid==0){
+        } else if (nValid == 0) {
             // No further action is required.
             return v;
         }
@@ -628,11 +638,15 @@ strictfp public class CodecLindstromPersistence implements ICompressionEncoder, 
             return v;
         }
 
-        CodeStore codeStore = new CodeStore(scratch);
-
+        // For a description of the packing order that follows,
+        // see the notes at the beginning of this file
+        //
+        // =============================================================
+        //
         // find the first cell that will contain valid data and populate 
         // it with the seed value.  compute the indices for the first row
         // that will contain valid data.
+        CodeStore codeStore = new CodeStore(scratch);
         int row0 = 0;
         int col0 = 0;
         for (int i = 0; i < valid.length; i++) {
@@ -643,6 +657,7 @@ strictfp public class CodecLindstromPersistence implements ICompressionEncoder, 
                 break;
             }
         }
+
         // populate the rest of row0, starting a col0
         float firstValidInPriorRow = seed;
         float prior = seed;
@@ -654,7 +669,7 @@ strictfp public class CodecLindstromPersistence implements ICompressionEncoder, 
             }
         }
 
-        // populate the rest of the rows in the grid
+        // populate the rest of the rows in the grid --------------------
         for (int iRow = row0 + 1; iRow < nRows; iRow++) {
             // find the first valid cell in the row --------------
             col0 = nColumns;  // if no valid cells in row, this will break loop
